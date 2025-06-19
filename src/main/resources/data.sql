@@ -1,0 +1,9 @@
+-- Insertamos un carrito para el usuario 1
+INSERT INTO CART (USER_ID, CREATION_DATE)
+VALUES (101, '2025-06-01');
+
+-- Insertamos ítems dentro de ese carrito
+INSERT INTO CARTITEM (DATE, QUANTITY, PRODUCT_ID, PRODUCT_NAME, PRICE, CART_ID)
+VALUES ('2025-06-01', 2, 1001, 'Mouse Logitech M185', 4999.99, 1),
+       ('2025-06-01', 1, 1002, 'Teclado Redragon Kumara', 9999.00, 1),
+       ('2025-06-02', 3, 1003, 'Auriculares JBL Tune 500', 7999.00, 1);
