@@ -1,6 +1,7 @@
 package com.archpatterns.cart.controller;
 
 import com.archpatterns.cart.dto.CartCreatedResponse;
+import com.archpatterns.cart.dto.CartItemDto;
 import com.archpatterns.cart.dto.CartRequest;
 import com.archpatterns.cart.dto.ErrorDto;
 import com.archpatterns.cart.exceptions.CartException;
@@ -14,11 +15,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
 
+import java.util.List;
 
 
 @RestController
@@ -26,7 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Tag(name = "Cart")
 @RequiredArgsConstructor
 public class CartController {
-    //[] Crear un carrito
+    //[x] Crear un carrito
     //[] Listar items de un carrito
     //[] Obtener un item
     //[] Incrementar la cantidad de un item
@@ -49,5 +53,18 @@ public class CartController {
     public ResponseEntity<CartCreatedResponse> createCart(@RequestBody CartRequest request) throws CartException {
         Long cartId = cartService.createCart(request);
         return ResponseEntity.ok(new CartCreatedResponse(cartId));
+    }
+
+    @Operation(summary = "Servicio que retorna todos los items del carrito del user solicitado")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
+                    MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
+    })
+    @GetMapping(path = "/{userId}/items", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CartItemDto>> listItems(@PathVariable Long userId) throws CartException {
+        return ResponseEntity.ok(cartService.listItems(userId));
     }
 }
