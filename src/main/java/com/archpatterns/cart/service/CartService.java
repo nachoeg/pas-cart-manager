@@ -162,4 +162,28 @@ public class CartService {
             throw genericError(ex);
         }
     }
+
+    public Long deleteItem(Long userId, Long itemId) throws CartException {
+        try {
+            Cart cart = cartRepository.findFirstByUserId(userId);
+            if (cart == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el carrito del user solicitado").build());
+            }
+            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            if (item == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el item solicitado").build());
+            }
+
+            cartItemRepository.delete(item);
+            cart.getCartItems().remove(item);
+            cartRepository.save(cart);
+            return cart.getId();
+        } catch (CartException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw genericError(ex);
+        }
+    }
 }

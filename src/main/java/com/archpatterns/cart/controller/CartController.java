@@ -29,8 +29,8 @@ public class CartController {
     //[X] Obtener un item
     //[X] Incrementar la cantidad de un item
     //[X] Decrementar la cantidad de un item
-    //[] Agregar un item
-    //[] Borrar un item
+    //[X] Agregar un item
+    //[X] Borrar un item
     //[] Hacer el checkout
 
     private final CartService cartService;
@@ -115,5 +115,19 @@ public class CartController {
     public ResponseEntity<ItemAddedResponse> addItem(@PathVariable Long userId, @Valid @RequestBody AddItemRequest itemRequest) throws CartException {
         CartItem item = cartService.addItem(userId, itemRequest);
         return ResponseEntity.ok(new ItemAddedResponse(item));
+    }
+
+    @Operation(summary = "Servicio que agrega un item a un carrito")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
+                    MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
+    })
+    @DeleteMapping(path = "/{userId}/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ItemDeletedResponse> deleteItem(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
+        Long cartId = cartService.deleteItem(userId, itemId);
+        return ResponseEntity.ok(new ItemDeletedResponse(cartId));
     }
 }
