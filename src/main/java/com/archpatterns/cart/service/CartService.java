@@ -56,14 +56,9 @@ public class CartService {
         }
     }
 
-    public CartItemDto getItem(Long userId, Long itemId) throws CartException {
+    public CartItemDto getItem(Long itemId) throws CartException {
         try {
-            Cart cart = cartRepository.findFirstByUserId(userId);
-            if (cart == null) {
-                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
-                        .message("No se encontró el carrito del user solicitado").build());
-            }
-            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            CartItem item = cartItemRepository.findFirstById(itemId);
             if (item == null) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
@@ -76,21 +71,16 @@ public class CartService {
         }
     }
 
-    public CartItem increaseAmount(Long userId, Long itemId) throws CartException {
+    public CartItem increaseAmount(Long itemId) throws CartException {
         try {
-            Cart cart = cartRepository.findFirstByUserId(userId);
-            if (cart == null) {
-                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
-                        .message("No se encontró el carrito del user solicitado").build());
-            }
-            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            CartItem item = cartItemRepository.findFirstById(itemId);
             if (item == null) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
             }
             var newAmount = item.getQuantity() + 1;
             item.setQuantity(newAmount);
-            cartRepository.save(cart);
+            cartItemRepository.save(item);
             return item;
         } catch (CartException ex) {
             throw ex;
@@ -99,14 +89,10 @@ public class CartService {
         }
     }
 
-    public CartItem decreaseAmount(Long userId, Long itemId) throws CartException {
+    public CartItem decreaseAmount(Long itemId) throws CartException {
         try {
-            Cart cart = cartRepository.findFirstByUserId(userId);
-            if (cart == null) {
-                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
-                        .message("No se encontró el carrito del user solicitado").build());
-            }
-            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+
+            CartItem item = cartItemRepository.findFirstById(itemId);
             if (item == null) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
@@ -117,7 +103,7 @@ public class CartService {
                         .message("Debe tener al menos 1 unidad").build());
             }
             item.setQuantity(newAmount);
-            cartRepository.save(cart);
+            cartItemRepository.save(item);
             return item;
         } catch (CartException ex) {
             throw ex;
@@ -163,20 +149,17 @@ public class CartService {
         }
     }
 
-    public Long deleteItem(Long userId, Long itemId) throws CartException {
+    public Long deleteItem(Long itemId) throws CartException {
         try {
-            Cart cart = cartRepository.findFirstByUserId(userId);
-            if (cart == null) {
-                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
-                        .message("No se encontró el carrito del user solicitado").build());
-            }
-            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            CartItem item = cartItemRepository.findFirstById(itemId);
             if (item == null) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
             }
 
             cartItemRepository.delete(item);
+
+            Cart cart = item.getCart();
             cart.getCartItems().remove(item);
             cartRepository.save(cart);
             return cart.getId();

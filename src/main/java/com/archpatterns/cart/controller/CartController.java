@@ -43,7 +43,7 @@ public class CartController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
-    @PostMapping(path = "/", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CartCreatedResponse> createCart(@RequestBody CartRequest request) throws CartException {
         Long cartId = cartService.createCart(request);
         return ResponseEntity.ok(new CartCreatedResponse(cartId));
@@ -70,9 +70,9 @@ public class CartController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
-    @GetMapping(path = "/{userId}/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CartItemDto> getItem(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
-        return ResponseEntity.ok(cartService.getItem(userId,itemId));
+    @GetMapping(path = "/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CartItemDto> getItem(@PathVariable Long itemId) throws CartException {
+        return ResponseEntity.ok(cartService.getItem(itemId));
     }
 
     @Operation(summary = "Servicio que incrementa en 1 la cantidad de un item según su id")
@@ -83,9 +83,9 @@ public class CartController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
-    @PostMapping(path = "/{userId}/items/{itemId}/quantity-increment", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemAmountUptatedResponse> increaseAmount(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
-        CartItem item = cartService.increaseAmount(userId,itemId);
+    @PostMapping(path = "/items/{itemId}/quantity-increment", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ItemAmountUptatedResponse> increaseAmount(@PathVariable Long itemId) throws CartException {
+        CartItem item = cartService.increaseAmount(itemId);
         return ResponseEntity.ok(new ItemAmountUptatedResponse(item));
     }
 
@@ -97,9 +97,9 @@ public class CartController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
-    @PostMapping(path = "/{userId}/items/{itemId}/quantity-decrement", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemAmountUptatedResponse> decreaseAmount(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
-        CartItem item = cartService.decreaseAmount(userId,itemId);
+    @PostMapping(path = "/items/{itemId}/quantity-decrement", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ItemAmountUptatedResponse> decreaseAmount(@PathVariable Long itemId) throws CartException {
+        CartItem item = cartService.decreaseAmount(itemId);
         return ResponseEntity.ok(new ItemAmountUptatedResponse(item));
     }
 
@@ -117,7 +117,7 @@ public class CartController {
         return ResponseEntity.ok(new ItemAddedResponse(item));
     }
 
-    @Operation(summary = "Servicio que agrega un item a un carrito")
+    @Operation(summary = "Servicio que elimina un item")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
             @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
@@ -125,9 +125,9 @@ public class CartController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
-    @DeleteMapping(path = "/{userId}/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemDeletedResponse> deleteItem(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
-        Long cartId = cartService.deleteItem(userId, itemId);
+    @DeleteMapping(path = "/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ItemDeletedResponse> deleteItem(@PathVariable Long itemId) throws CartException {
+        Long cartId = cartService.deleteItem(itemId);
         return ResponseEntity.ok(new ItemDeletedResponse(cartId));
     }
 }
