@@ -1,10 +1,6 @@
 package com.archpatterns.cart.controller;
 
-import com.archpatterns.cart.dto.ItemAmountUptatedResponse;
-import com.archpatterns.cart.dto.CartRequest;
-import com.archpatterns.cart.dto.ErrorDto;
-import com.archpatterns.cart.dto.CartCreatedResponse;
-import com.archpatterns.cart.dto.CartItemDto;
+import com.archpatterns.cart.dto.*;
 import com.archpatterns.cart.exceptions.CartException;
 import com.archpatterns.cart.model.CartItem;
 import com.archpatterns.cart.service.CartService;
@@ -14,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
@@ -104,5 +101,19 @@ public class CartController {
     public ResponseEntity<ItemAmountUptatedResponse> decreaseAmount(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
         CartItem item = cartService.decreaseAmount(userId,itemId);
         return ResponseEntity.ok(new ItemAmountUptatedResponse(item));
+    }
+
+    @Operation(summary = "Servicio que agrega un item a un carrito")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
+                    MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
+    })
+    @PostMapping(path = "/{userId}/items", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ItemAddedResponse> addItem(@PathVariable Long userId, @Valid @RequestBody AddItemRequest itemRequest) throws CartException {
+        CartItem item = cartService.addItem(userId, itemRequest);
+        return ResponseEntity.ok(new ItemAddedResponse(item));
     }
 }
