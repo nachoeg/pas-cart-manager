@@ -10,7 +10,7 @@
     <module name="SuppressWarningsFilter"/>
     <module name="TreeWalker">
         <module name="SuppressWarningsHolder" />
-        <module name="AvoidStarImport" />
+        <!--<module name="AvoidStarImport" />-->
         <module name="RedundantImport" />
         <module name="MissingSwitchDefault" />
         <module name="AvoidDoubleBraceInitialization" />

@@ -72,4 +72,54 @@ public class CartService {
             throw genericError(ex);
         }
     }
+
+    public CartItem increaseAmount(Long userId,Long itemId) throws CartException {
+        try {
+            Cart cart = cartRepository.findFirstByUserId(userId);
+            if (cart == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el carrito del user solicitado").build());
+            }
+            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            if (item == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el item solicitado").build());
+            }
+            var newAmount = item.getQuantity() + 1;
+            item.setQuantity(newAmount);
+            cartRepository.save(cart);
+            return item;
+        } catch (CartException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw genericError(ex);
+        }
+    }
+
+    public CartItem decreaseAmount(Long userId,Long itemId) throws CartException {
+        try {
+            Cart cart = cartRepository.findFirstByUserId(userId);
+            if (cart == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el carrito del user solicitado").build());
+            }
+            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            if (item == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el item solicitado").build());
+            }
+            var newAmount = item.getQuantity() - 1;
+            if (newAmount < 1) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se puede tener menos de 1 unidad").build());
+            }
+            item.setQuantity(newAmount);
+            cartRepository.save(cart);
+            return item;
+        } catch (CartException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw genericError(ex);
+        }
+    }
 }
