@@ -31,8 +31,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CartController {
     //[x] Crear un carrito
-    //[] Listar items de un carrito
-    //[] Obtener un item
+    //[x] Listar items de un carrito
+    //[x] Obtener un item
     //[] Incrementar la cantidad de un item
     //[] Decrementar la cantidad de un item
     //[] Agregar un item
@@ -66,5 +66,18 @@ public class CartController {
     @GetMapping(path = "/{userId}/items", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CartItemDto>> listItems(@PathVariable Long userId) throws CartException {
         return ResponseEntity.ok(cartService.listItems(userId));
+    }
+
+    @Operation(summary = "Servicio que retorna un item según su id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
+                    MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
+    })
+    @GetMapping(path = "/{userId}/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CartItemDto> listItems(@PathVariable Long userId, @PathVariable Long itemId) throws CartException {
+        return ResponseEntity.ok(cartService.getItem(userId,itemId));
     }
 }

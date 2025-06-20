@@ -5,6 +5,7 @@ import com.archpatterns.cart.dto.CartRequest;
 import com.archpatterns.cart.dto.ErrorDto;
 import com.archpatterns.cart.exceptions.CartException;
 import com.archpatterns.cart.model.Cart;
+import com.archpatterns.cart.model.CartItem;
 import com.archpatterns.cart.repository.CartRepository;
 import com.archpatterns.cart.utils.Util;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.archpatterns.cart.utils.Util.convertToItemDto;
 import static com.archpatterns.cart.utils.Util.genericError;
 
 
@@ -43,6 +46,26 @@ public class CartService {
                         .message("No se encontró el carrito del user solicitado").build());
             }
             return cart.getCartItems().stream().map(Util::convertToItemDto).collect(Collectors.toList());
+        } catch (CartException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw genericError(ex);
+        }
+    }
+
+    public CartItemDto getItem(Long userId,Long itemId) throws CartException {
+        try {
+            Cart cart = cartRepository.findFirstByUserId(userId);
+            if (cart == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el carrito del user solicitado").build());
+            }
+            CartItem item = cart.getCartItems().stream().filter(it -> it.getId().equals(itemId)).findFirst().orElse(null);
+            if (item == null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("No se encontró el item solicitado").build());
+            }
+            return convertToItemDto(item);
         } catch (CartException ex) {
             throw ex;
         } catch (Exception ex) {
