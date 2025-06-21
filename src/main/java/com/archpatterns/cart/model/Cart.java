@@ -40,4 +40,8 @@ public class Cart {
 
     @OneToMany(mappedBy = "cart", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CartItem> cartItems;
+
+    public Double calcTotalPrice() {
+        return cartItems.stream().mapToDouble(CartItem::calcTotalPrice).sum();
+    }
 }

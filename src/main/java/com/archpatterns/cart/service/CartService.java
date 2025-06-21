@@ -1,9 +1,9 @@
 package com.archpatterns.cart.service;
 
-import com.archpatterns.cart.dto.AddItemRequest;
-import com.archpatterns.cart.dto.CartItemDto;
-import com.archpatterns.cart.dto.CartRequest;
-import com.archpatterns.cart.dto.ErrorDto;
+import com.archpatterns.cart.client.DeliveryClient;
+import com.archpatterns.cart.client.ProductClient;
+import com.archpatterns.cart.client.WalletClient;
+import com.archpatterns.cart.dto.*;
 import com.archpatterns.cart.exceptions.CartException;
 import com.archpatterns.cart.model.Cart;
 import com.archpatterns.cart.model.CartItem;
@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -29,6 +30,11 @@ import static com.archpatterns.cart.utils.Util.genericError;
 public class CartService {
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
+    private final RestTemplate restTemplate;
+    private final ProductClient productClient;
+    private final WalletClient walletClient;
+    private final DeliveryClient deliveryClient;
+
 
     public Long createCart(CartRequest request) {
         try {
@@ -168,5 +174,47 @@ public class CartService {
         } catch (Exception ex) {
             throw genericError(ex);
         }
+    }
+
+    public Long checkout(Long userId) throws CartException {
+        Cart cart = cartRepository.findFirstByUserId(userId);
+        if (cart == null) {
+            throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                    .message("No se encontró el carrito del user solicitado").build());
+        }
+        Double totalPrice = cart.calcTotalPrice();
+
+        /*
+        try {
+            productClient.reserve(cart.getCartItems());
+        } catch (Exception e) {
+            throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                    .message("No se pudo reservar stock").build());
+        }
+
+        // Paso 2: debitar wallet
+        try {
+            walletClient.withdraw(userId, totalPrice);
+        } catch (Exception e) {
+            // Compensación: des-reservar stock
+            productClient.release(cart.getCartItems());
+            throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                    .message("No hay saldo suficiente").build());
+
+        }
+
+        // Paso 3: crear órdenes
+        try {
+            deliveryClient.createOrders(cart.getCartItems());
+        } catch (Exception e) {
+            // Compensaciones:
+            walletClient.deposit(userId, totalPrice);
+            productClient.release(cart.getCartItems());
+            throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                    .message("Error al crear órdenes de entrega").build());
+        }
+        */
+
+        return cart.getId();
     }
 }

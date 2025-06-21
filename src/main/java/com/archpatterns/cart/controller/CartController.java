@@ -20,7 +20,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("cart")
+@RequestMapping("/api/cart")
 @Tag(name = "Cart")
 @RequiredArgsConstructor
 public class CartController {
@@ -129,5 +129,19 @@ public class CartController {
     public ResponseEntity<ItemDeletedResponse> deleteItem(@PathVariable Long itemId) throws CartException {
         Long cartId = cartService.deleteItem(itemId);
         return ResponseEntity.ok(new ItemDeletedResponse(cartId));
+    }
+
+    @Operation(summary = "Servicio que realiza el checkout")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
+                    MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
+    })
+    @PostMapping(path = "/{userId}/checkout", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CheckoutResponse> checkout(@PathVariable Long userId) throws CartException {
+        Long pedidoId = cartService.checkout(userId);
+        return ResponseEntity.ok(new CheckoutResponse(pedidoId));
     }
 }

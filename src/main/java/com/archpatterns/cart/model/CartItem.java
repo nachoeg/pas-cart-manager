@@ -52,4 +52,8 @@ public class CartItem {
     @NotNull
     @JoinColumn(name = "CART_ID", referencedColumnName = "ID", nullable = false)
     private Cart cart;
+
+    public Double calcTotalPrice() {
+        return this.price * this.quantity;
+    }
 }
