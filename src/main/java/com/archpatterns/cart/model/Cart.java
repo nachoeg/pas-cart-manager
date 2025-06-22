@@ -35,6 +35,10 @@ public class Cart {
     private Long userId;
 
     @NotNull
+    @Column(name = "EMAIL")
+    private String email;
+
+    @NotNull
     @Column(name = "CREATION_DATE")
     private LocalDate creationDate;
 

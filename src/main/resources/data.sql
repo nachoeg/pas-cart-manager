@@ -1,6 +1,6 @@
--- Insertamos un carrito para el usuario 1
-INSERT INTO CART (USER_ID, CREATION_DATE)
-VALUES (101, '2025-06-01');
+-- Insertamos un carrito para el usuario 101
+INSERT INTO CART (USER_ID, EMAIL, CREATION_DATE)
+VALUES (101, 'user@gmail.com', '2025-06-01');
 
 -- Insertamos ítems dentro de ese carrito
 INSERT INTO CARTITEM (DATE, QUANTITY, PRODUCT_ID, PRODUCT_NAME, PRICE, CART_ID)
