@@ -20,7 +20,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/cart")
+@RequestMapping("/cart-manager/api/cart")
 @Tag(name = "Cart")
 @RequiredArgsConstructor
 public class CartController {
