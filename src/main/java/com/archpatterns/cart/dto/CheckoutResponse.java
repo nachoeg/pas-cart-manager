@@ -13,8 +13,8 @@ public class CheckoutResponse {
     private String mensaje;
 
 
-    public CheckoutResponse(Long pedidoId) {
-        this.mensaje = "Órdenes de entrega generadas para el pedido " + pedidoId;
+    public CheckoutResponse() {
+        this.mensaje = "Inicio del checkout realizado con éxito";
 
     }
 }

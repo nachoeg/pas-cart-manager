@@ -48,6 +48,12 @@ public class CartItem {
     @Column(name = "PRICE")
     private Double price;
 
+    @NotNull
+    @Column(name = "ACTIVE")
+    @Builder.Default
+    private Boolean active = true;
+
+
     @ManyToOne(fetch = FetchType.LAZY)
     @NotNull
     @JoinColumn(name = "CART_ID", referencedColumnName = "ID", nullable = false)

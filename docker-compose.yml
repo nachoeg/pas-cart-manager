@@ -1,5 +1,20 @@
 services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # AMQP (para los microservicios)
+      - "15672:15672" # UI de administración
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
   cartmanager:
     build: .
+    container_name: cartmanager
     ports:
-      - "3002:8080"
+      - "8083:8083"
+    depends_on:
+      - rabbitmq
+    environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
