@@ -62,19 +62,7 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
-    /*
-        @Bean
-        public UserDetailsService userDetailsService(UserService userService) {
-            return email -> {
-                var userDB = userService.findUser(email);
-                return org.springframework.security.core.userdetails.User
-                        .withUsername(email)
-                        .password(userDB.getPassword())
-                        .roles(userDB.getRoles().stream().map(Role::getName).toList().toArray(new String[0]))
-                        .build();
-            };
-        }
-    */
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

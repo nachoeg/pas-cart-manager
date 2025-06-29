@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +32,7 @@ public class CartController {
     //[X] Decrementar la cantidad de un item
     //[X] Agregar un item
     //[X] Borrar un item
-    //[] Hacer el checkout
+    //[X] Hacer el checkout
 
     private final CartService cartService;
 
@@ -44,8 +45,8 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @PostMapping(path = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CartCreatedResponse> createCart(@RequestBody CartRequest request) throws CartException {
-        Long cartId = cartService.createCart(request);
+    public ResponseEntity<CartCreatedResponse> createCart(@RequestBody CartRequest request, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        Long cartId = cartService.createCart(request, token);
         return ResponseEntity.ok(new CartCreatedResponse(cartId));
     }
 
@@ -58,8 +59,8 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @GetMapping(path = "/{userId}/items", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CartItemDto>> listItems(@PathVariable Long userId) throws CartException {
-        return ResponseEntity.ok(cartService.listItems(userId));
+    public ResponseEntity<List<CartItemDto>> listItems(@PathVariable Long userId,@RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        return ResponseEntity.ok(cartService.listItems(userId,token));
     }
 
     @Operation(summary = "Servicio que retorna un item según su id")
@@ -71,8 +72,8 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @GetMapping(path = "/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CartItemDto> getItem(@PathVariable Long itemId) throws CartException {
-        return ResponseEntity.ok(cartService.getItem(itemId));
+    public ResponseEntity<CartItemDto> getItem(@PathVariable Long itemId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        return ResponseEntity.ok(cartService.getItem(itemId, token));
     }
 
     @Operation(summary = "Servicio que incrementa en 1 la cantidad de un item según su id")
@@ -84,8 +85,8 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @PostMapping(path = "/items/{itemId}/quantity-increment", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemAmountUptatedResponse> increaseAmount(@PathVariable Long itemId) throws CartException {
-        CartItem item = cartService.increaseAmount(itemId);
+    public ResponseEntity<ItemAmountUptatedResponse> increaseAmount(@PathVariable Long itemId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        CartItem item = cartService.increaseAmount(itemId,token);
         return ResponseEntity.ok(new ItemAmountUptatedResponse(item));
     }
 
@@ -98,8 +99,8 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @PostMapping(path = "/items/{itemId}/quantity-decrement", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemAmountUptatedResponse> decreaseAmount(@PathVariable Long itemId) throws CartException {
-        CartItem item = cartService.decreaseAmount(itemId);
+    public ResponseEntity<ItemAmountUptatedResponse> decreaseAmount(@PathVariable Long itemId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        CartItem item = cartService.decreaseAmount(itemId, token);
         return ResponseEntity.ok(new ItemAmountUptatedResponse(item));
     }
 
@@ -112,8 +113,8 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @PostMapping(path = "/{userId}/items", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemAddedResponse> addItem(@PathVariable Long userId, @Valid @RequestBody AddItemRequest itemRequest) throws CartException {
-        CartItem item = cartService.addItem(userId, itemRequest);
+    public ResponseEntity<ItemAddedResponse> addItem(@PathVariable Long userId, @Valid @RequestBody AddItemRequest itemRequest, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        CartItem item = cartService.addItem(userId, itemRequest, token);
         return ResponseEntity.ok(new ItemAddedResponse(item));
     }
 
@@ -126,8 +127,22 @@ public class CartController {
                     MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
     })
     @DeleteMapping(path = "/items/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ItemDeletedResponse> deleteItem(@PathVariable Long itemId) throws CartException {
-        Long cartId = cartService.deleteItem(itemId);
+    public ResponseEntity<ItemDeletedResponse> deleteItem(@PathVariable Long itemId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        Long cartId = cartService.deleteItem(itemId, token);
         return ResponseEntity.ok(new ItemDeletedResponse(cartId));
+    }
+
+    @Operation(summary = "Servicio que realiza el checkout")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Bad Request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorDto.class))),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(mediaType =
+                    MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorDto.class)))
+    })
+    @PostMapping(path = "/{userId}/checkout", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CheckoutResponse> checkout(@PathVariable Long userId, @RequestHeader(HttpHeaders.AUTHORIZATION) String token) throws CartException {
+        cartService.checkout(userId, token);
+        return ResponseEntity.ok(new CheckoutResponse());
     }
 }
