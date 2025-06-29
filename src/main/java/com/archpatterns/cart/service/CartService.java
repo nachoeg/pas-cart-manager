@@ -36,6 +36,11 @@ public class CartService {
 
     public Long createCart(CartRequest request, String token) throws CartException {
         try {
+            Cart cart = cartRepository.findFirstByUserId(request.getUserId());
+            if (cart != null) {
+                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
+                        .message("Este usuario ya tiene un carrito").build());
+            }
             var tokenEmail = jwtService.extractEmail(token.substring(7));
             var newCart = cartRepository.save(Cart.builder().userId(request.getUserId()).email(tokenEmail).creationDate(LocalDate.now()).build());
             return newCart.getId();
