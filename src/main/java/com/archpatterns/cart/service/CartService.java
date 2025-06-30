@@ -219,10 +219,10 @@ public class CartService {
             throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                     .message("No se puede realizar el checkout. El carrito esta vacío").build());
         }
-        List<ChoreoData> listChoreoItems = cart.getCartItems().stream().filter(item -> item.getActive() == true).map(item -> ChoreoData.builder()
+        List<DataQueue> listChoreoItems = cart.getCartItems().stream().filter(item -> item.getActive() == true).map(item -> DataQueue.builder()
                 .cartItemId(item.getId())
-                .productId(item.getProductId())
-                .productName(item.getProductName())
+                .prodId(item.getProductId())
+                .prodName(item.getProductName())
                 .quantity(item.getQuantity())
                 .priceTotal(null)
                 .buyerId(cart.getUserId())
@@ -231,16 +231,19 @@ public class CartService {
                 .build())
                 .toList();
 
-        publisher.sendMessage(listChoreoItems);
+        Listdata listdata = new Listdata();
+        listdata.setListData(listChoreoItems);
+
+        publisher.sendMessage(listdata);
 
         cart.getCartItems().forEach(item -> item.setActive(false));
         cartRepository.save(cart);
     }
 
     @Transactional
-    public void confirmCheckout(List<ChoreoData> choreoDataList) throws CartException {
+    public void confirmCheckout(Listdata listdata) throws CartException {
         try {
-            Long userId = choreoDataList.get(0).getBuyerId();
+            Long userId = listdata.getListData().get(0).getBuyerId();
 
             Cart cart = cartRepository.findFirstByUserId(userId);
 
@@ -249,13 +252,13 @@ public class CartService {
                         .message("No se encontró el carrito del user solicitado").build());
             }
 
-            List<Long> itemsIdsToRemove = choreoDataList.stream().map(ChoreoData::getCartItemId).toList();
+            List<Long> itemsIdsToRemove = listdata.getListData().stream().map(DataQueue::getCartItemId).toList();
 
             cart.getCartItems().removeIf(item -> itemsIdsToRemove.contains(item.getId()));
 
             cartRepository.save(cart);
 
-            log.info("CONFIRMED CHECKOUT FOR THE ITEMS:{}", choreoDataList);
+            log.info("CONFIRMED CHECKOUT FOR THE ITEMS:{}", listdata);
         } catch (Exception e) {
             throw new CartException(ErrorDto.builder()
                     .code(HttpStatus.INTERNAL_SERVER_ERROR.value())
@@ -264,10 +267,10 @@ public class CartService {
     }
 
     @Transactional
-    public void rejectCheckout(List<ChoreoData> choreoDataList) throws CartException {
+    public void rejectCheckout(Listdata listdata) throws CartException {
         try {
 
-            Long userId = choreoDataList.get(0).getBuyerId();
+            Long userId = listdata.getListData().get(0).getBuyerId();
 
             Cart cart = cartRepository.findFirstByUserId(userId);
 
@@ -276,7 +279,7 @@ public class CartService {
                         .message("No se encontró el carrito del user solicitado").build());
             }
 
-            List<Long> itemsIdsToReactivate = choreoDataList.stream().map(ChoreoData::getCartItemId).toList();
+            List<Long> itemsIdsToReactivate = listdata.getListData().stream().map(DataQueue::getCartItemId).toList();
 
             cart.getCartItems().forEach(item -> {
                 if (itemsIdsToReactivate.contains(item.getId())) {
@@ -285,7 +288,7 @@ public class CartService {
             });
 
             cartRepository.save(cart);
-            log.info("ROLLED BACK ITEMS: {}", choreoDataList);
+            log.info("ROLLED BACK ITEMS: {}", listdata);
         } catch (Exception e) {
             throw new CartException(ErrorDto.builder()
                     .code(HttpStatus.INTERNAL_SERVER_ERROR.value())
