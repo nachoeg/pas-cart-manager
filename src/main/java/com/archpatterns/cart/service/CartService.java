@@ -58,7 +58,7 @@ public class CartService {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el carrito del user solicitado").build());
             }
-            if (!isValidOwner(token.substring(7), cart.getEmail())) {
+            if (!isValidOwner(token.substring(7), cart.getUserId())) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No tiene permisos para acceder a este carrito").build());
             }
@@ -77,7 +77,7 @@ public class CartService {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
             }
-            if (!isValidOwner(token.substring(7), item.getCart().getEmail())) {
+            if (!isValidOwner(token.substring(7), item.getCart().getUserId())) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No tiene permisos para acceder a este carrito").build());
             }
@@ -96,7 +96,7 @@ public class CartService {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
             }
-            if (!isValidOwner(token.substring(7), item.getCart().getEmail())) {
+            if (!isValidOwner(token.substring(7), item.getCart().getUserId())) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No tiene permisos para acceder a este carrito").build());
             }
@@ -119,7 +119,7 @@ public class CartService {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
             }
-            if (!isValidOwner(token.substring(7), item.getCart().getEmail())) {
+            if (!isValidOwner(token.substring(7), item.getCart().getUserId())) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No tiene permisos para acceder a este carrito").build());
             }
@@ -145,13 +145,9 @@ public class CartService {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el carrito del user solicitado").build());
             }
-            if (!isValidOwner(token.substring(7), cart.getEmail())) {
+            if (!isValidOwner(token.substring(7), cart.getUserId())) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No tiene permisos para acceder a este carrito").build());
-            }
-            if (cart.getCartItems().stream().anyMatch(it -> it.getProductId().equals(itemRequest.getProductId()))) {
-                throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
-                        .message("No puede haber múltiples items para el mismo producto").build());
             }
             if (itemRequest.getQuantity() <= 0) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
@@ -187,7 +183,7 @@ public class CartService {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No se encontró el item solicitado").build());
             }
-            if (!isValidOwner(token.substring(7), item.getCart().getEmail())) {
+            if (!isValidOwner(token.substring(7), item.getCart().getUserId())) {
                 throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                         .message("No tiene permisos para acceder a este carrito").build());
             }
@@ -211,7 +207,7 @@ public class CartService {
             throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                     .message("No se encontró el carrito del user solicitado").build());
         }
-        if (!isValidOwner(token.substring(7), cart.getEmail())) {
+        if (!isValidOwner(token.substring(7), cart.getUserId())) {
             throw new CartException(ErrorDto.builder().code(HttpStatus.BAD_REQUEST.value())
                     .message("No tiene permisos para acceder a este carrito").build());
         }
@@ -296,16 +292,16 @@ public class CartService {
         }
     }
 
-    private boolean isValidOwner(String token, String ownerEmail) throws CartException {
+    private boolean isValidOwner(String token, Long ownerId) throws CartException {
         String[] roles = jwtService.extractRoles(token);
         List<String> r = Arrays.stream(roles).toList();
 
-        String tokenEmail = jwtService.extractEmail(token);
+        Long tokenUserId = jwtService.extractUserId(token);
         log.info("ROLES {}", r);
         if (r.contains("ADMIN")) {
             return true;
         } else {
-            return ownerEmail.equals(tokenEmail);
+            return ownerId.equals(tokenUserId);
         }
     }
 }

@@ -46,6 +46,24 @@ public class JwtService {
                 .getSubject();
     }
 
+    public Long extractUserId(String token) {
+        try {
+            var claims = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            var userId = claims.get("userId");
+            if (userId != null) {
+                return Long.valueOf(userId.toString());
+            }
+            return null;
+        } catch (Exception ex) {
+            log.error("Error al extraer userId del token: {}", ex.getMessage());
+            return null;
+        }
+    }
+
     public boolean isTokenValid(String token, String email) {
         return email.equals(extractEmail(token)) && !isTokenExpired(token);
     }
