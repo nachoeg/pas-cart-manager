@@ -5,17 +5,22 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serial;
+import java.io.Serializable;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ChoreoData {
+public class DataQueue implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private Long cartItemId;
-    private Long productId;
-    private Integer quantity;
-    private Double priceTotal;
-    private String productName;
+    private Long prodId;
     private Long buyerId;
     private Long sellerId;
     private Long walletId;
+    private Integer quantity;
+    private Double priceTotal;
+    private String prodName;
 }
