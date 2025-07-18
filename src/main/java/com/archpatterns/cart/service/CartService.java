@@ -292,7 +292,7 @@ public class CartService {
         }
     }
 
-    private boolean isValidOwner(String token, Long ownerId) throws CartException {
+    public boolean isValidOwner(String token, Long ownerId) throws CartException {
         String[] roles = jwtService.extractRoles(token);
         List<String> r = Arrays.stream(roles).toList();
 
